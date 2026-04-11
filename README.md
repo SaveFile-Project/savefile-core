@@ -120,4 +120,4 @@ For detailed API documentation, check out the [JavaDocs](docs/index.html).
 ---
 
 ## 📄 License
-This project is licensed under the [BSD-3 Clause License](LICENSE).
+This project is licensed under the [BSD-3 Clause License](LICENSE). For more information, click on the blue link.
