@@ -1,0 +1,167 @@
+name: Build SaveFile
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+
+  # ==============================
+  # WINDOWS BUILD
+  # ==============================
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Build JAR
+        run: ./gradlew clean build
+
+      - name: Get JAR name
+        id: jar
+        run: echo "jar=$(Get-ChildItem build/libs/*.jar | Select-Object -ExpandProperty Name)" >> $env:GITHUB_OUTPUT
+
+      - name: Build EXE
+        run: jpackage --input build/libs --name savefile --main-jar ${{ steps.jar.outputs.jar }} --main-class dev.joshuatic.savefile.SaveFileCLI --type exe --win-console
+
+      - name: Build MSI
+        run: jpackage --input build/libs --name savefile --main-jar ${{ steps.jar.outputs.jar }} --main-class dev.joshuatic.savefile.SaveFileCLI --type msi --win-console --file-associations fileconfigs/save.properties --file-associations fileconfigs/csave.properties --file-associations fileconfigs/esave.properties
+
+      - name: Zip Windows build (portable)
+        run: Compress-Archive -Path *.exe -DestinationPath savefile-windows.zip
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: |
+            *.exe
+            *.msi
+            *.zip
+
+
+  # ==============================
+  # LINUX BUILD
+  # ==============================
+  linux:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Install packaging tools
+        run: sudo apt-get update && sudo apt-get install -y rpm fakeroot
+
+      - name: Build JAR
+        run: ./gradlew clean build
+
+      - name: Get JAR name
+        id: jar
+        run: echo "jar=$(ls build/libs/*.jar | head -n 1 | xargs basename)" >> $GITHUB_OUTPUT
+
+      - name: Build DEB
+        run: jpackage --input build/libs --name savefile --main-jar ${{ steps.jar.outputs.jar }} --main-class dev.joshuatic.savefile.SaveFileCLI --type deb
+
+      - name: Build RPM
+        run: jpackage --input build/libs --name savefile --main-jar ${{ steps.jar.outputs.jar }} --main-class dev.joshuatic.savefile.SaveFileCLI --type rpm
+
+      - name: Create TAR.GZ (portable)
+        run: tar -czvf savefile-linux.tar.gz build/libs/*.jar
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-build
+          path: |
+            *.deb
+            *.rpm
+            *.tar.gz
+
+
+  # ==============================
+  # MACOS BUILD
+  # ==============================
+  mac:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Build JAR
+        run: ./gradlew clean build
+
+      - name: Get JAR name
+        id: jar
+        run: echo "jar=$(ls build/libs/*.jar | head -n 1 | xargs basename)" >> $GITHUB_OUTPUT
+
+      - name: Build DMG
+        run: jpackage --input build/libs --name savefile --main-jar ${{ steps.jar.outputs.jar }} --main-class dev.joshuatic.savefile.SaveFileCLI --type dmg
+
+      - name: Build PKG
+        run: jpackage --input build/libs --name savefile --main-jar ${{ steps.jar.outputs.jar }} --main-class dev.joshuatic.savefile.SaveFileCLI --type pkg
+
+      - name: Upload Mac artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-build
+          path: |
+            *.dmg
+            *.pkg
+
+
+  # ==============================
+  # RELEASE
+  # ==============================
+  release:
+    needs: [windows, linux, mac]
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@v4
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: |
+            **/*.exe
+            **/*.msi
+            **/*.zip
+            **/*.deb
+            **/*.rpm
+            **/*.tar.gz
+            **/*.dmg
+            **/*.pkg

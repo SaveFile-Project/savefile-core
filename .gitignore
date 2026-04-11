@@ -1,0 +1,109 @@
+# ==============================
+# Gradle / Build
+# ==============================
+.gradle/
+build/
+out/
+bin/
+
+# Keep wrapper
+!gradle/wrapper/gradle-wrapper.jar
+
+# Allow nested build folders (rare edge cases)
+!**/src/main/**/build/
+!**/src/test/**/build/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+.kotlin/
+
+# ==============================
+# Java / JVM
+# ==============================
+*.class
+*.log
+*.jar
+*.war
+*.ear
+
+# keep the built jar for releases (optional)
+#!build/libs/*.jar
+
+# ==============================
+# IntelliJ IDEA
+# ==============================
+/.idea/
+*.iws
+*.iml
+*.ipr
+
+# ==============================
+# Eclipse
+# ==============================
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+
+# ==============================
+# NetBeans
+# ==============================
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# ==============================
+# VS Code
+# ==============================
+.vscode/
+
+# ==============================
+# OS Files
+# ==============================
+.DS_Store
+Thumbs.db
+
+# ==============================
+# Runtime / Temp
+# ==============================
+*.tmp
+*.temp
+*.swp
+
+# ==============================
+# SaveFile Outputs
+# ==============================
+*.save
+*.csave
+*.esave
+
+# ==============================
+# Packaging / Installers
+# ==============================
+*.exe
+*.msi
+*.zip
+*.deb
+*.rpm
+*.tar.gz
+*.dmg
+*.pkg
+
+# ==============================
+# Secrets
+# ==============================
+.env
+*.key
+*.pem
+*.p12
+*.jks
+
+# ==============================
+# Logs
+# ==============================
+logs/
